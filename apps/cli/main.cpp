@@ -4,13 +4,17 @@
 #include <string>
 #include <clocale>
 
-// Подключаем заголовочный файл для Windows API
 #ifdef _WIN32
 #include <windows.h>
 #endif
 
+/// <summary>
+/// Точка входа в консольное приложение системы журналирования.
+/// Запрашивает у пользователя одну строку, разбирает её через библиотеку и выводит результат.
+/// </summary>
+/// <returns>Код возврата: 0 — успешное завершение или штатный отказ.</returns>
 int main() {
-    // Настраиваем консоль на вывод в UTF-8
+
 #ifdef _WIN32
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
@@ -39,7 +43,6 @@ int main() {
         return 0;
     }
 
-    // Все четыре операции выполняет библиотека, оболочка только печатает.
     std::cout << "1) Ранг уровня:        " << Rang(e->level) << "\n";
     std::cout << "2) Имя уровня:         " << name(e->level) << "\n";
     std::cout << "3) Отформатировано:    " << format(*e) << "\n";
