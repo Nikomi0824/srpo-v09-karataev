@@ -1,0 +1,1 @@
+/ucrt64/bin/c++.exe -O3 -DNDEBUG -Wl,--enable-auto-import CMakeFiles/app_cli.dir/apps/cli/main.cpp.o -o app_cli.exe -Wl,--out-implib,libapp_cli.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libvariant_core.a

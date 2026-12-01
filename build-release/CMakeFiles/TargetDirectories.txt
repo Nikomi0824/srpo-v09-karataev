@@ -1,0 +1,5 @@
+/d/PP/123/srpo-v09-karataev/build-release/CMakeFiles/variant_core.dir
+/d/PP/123/srpo-v09-karataev/build-release/CMakeFiles/app_cli.dir
+/d/PP/123/srpo-v09-karataev/build-release/CMakeFiles/app_gui.dir
+/d/PP/123/srpo-v09-karataev/build-release/CMakeFiles/edit_cache.dir
+/d/PP/123/srpo-v09-karataev/build-release/CMakeFiles/rebuild_cache.dir

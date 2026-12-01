@@ -1,0 +1,1 @@
+/ucrt64/bin/c++.exe -O3 -DNDEBUG -Wl,--enable-auto-import CMakeFiles/app_gui.dir/apps/gui/main.cpp.o -o app_gui.exe -Wl,--out-implib,libapp_gui.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libvariant_core.a -mwindows -static
