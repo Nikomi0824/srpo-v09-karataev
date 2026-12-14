@@ -55,3 +55,38 @@ Debug:
 - `variant_core` — статическая библиотека с логикой логгера.
 - `app_cli` — консольное приложение.
 - `app_gui` — графическое приложение (Win32).
+
+## Практики 6–7: зависимости и тестирование
+
+### Тестовый фреймворк
+- GoogleTest (пакет MSYS2 UCRT64: `mingw-w64-ucrt-x86_64-gtest`).
+- Профиль Conan: `compiler=gcc`, `compiler.version=16`, `compiler.cppstd=17`,
+  `compiler.libcxx=libstdc++11`, `build_type=Release`.
+
+### Сборка тестов
+Из-за конфликта путей заголовков UCRT64 при подключении GTest через CMake
+тесты собираются отдельной командой:
+
+    g++ -std=c++17 -Iinclude -isystem /ucrt64/include/c++/16.2.0 -isystem /ucrt64/include \
+        tests/test_logger.cpp src/logger.cpp \
+        -L/ucrt64/lib -lgtest -lgtest_main -lpthread \
+        -o build/logger_tests.exe
+
+Запуск через CTest:
+
+    ctest --test-dir build --output-on-failure
+
+Результат: 100% tests passed (8 тестов: 4 обычных + 4 параметризованных).
+
+### Покрытие
+Сборка с `--coverage`, запуск тестов и отчёт:
+
+    g++ -std=c++17 --coverage -Iinclude \
+        -isystem /ucrt64/include/c++/16.2.0 -isystem /ucrt64/include \
+        tests/test_logger.cpp src/logger.cpp \
+        -L/ucrt64/lib -lgtest -lgtest_main -lpthread \
+        -o build/logger_tests_cov.exe
+    ./build/logger_tests_cov.exe
+    python3 -m gcovr -r . --txt --object-directory build
+
+Итог покрытия: **TOTAL 92%** (logger.cpp — 95%, test_logger.cpp — 100%).
