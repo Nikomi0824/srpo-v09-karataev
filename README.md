@@ -134,3 +134,11 @@ clang-tidy <файл> --header-filter=include/.*
 ### Повторный прогон
 После исправлений предупреждения `avoid-magic-numbers` (для рангов) и `use-enum-class`
 не возвращаются. Сборка и `ctest` после правок: `100% tests passed`.
+
+## Практика 9: профилирование и оптимизация
+
+- Стенд: `docs/bench.cpp`, компиляция `g++ -std=c++17 -O2 -DNDEBUG`.
+- Отчёт: `docs/perf.md`.
+- Горячие точки: `format` (~11.5 мс) и `parse` (~8.4 мс); `name`/`passes` — < 1 мс.
+- Оптимизация `format` через `reserve`/`append` дала эффект в пределах шума; результат (`checksum`) не изменился.
+- Тесты: `ctest --test-dir build --output-on-failure` — `100% tests passed`.
