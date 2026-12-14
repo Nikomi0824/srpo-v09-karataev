@@ -23,8 +23,11 @@ std::optional<Entry> parse(std::string_view line) {
 }
 
 std::string format(const Entry& e) {
-  std::string s(name(e.level));
-  s += ' ';
-  s += e.text;
+  const auto level_name = name(e.level);
+  std::string s;
+  s.reserve(level_name.size() + 1 + e.text.size());
+  s.append(level_name);
+  s.push_back(' ');
+  s.append(e.text);
   return s;
 }
