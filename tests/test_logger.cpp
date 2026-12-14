@@ -11,7 +11,7 @@ TEST(LoggerTest, SuccessfulParse) {
   EXPECT_EQ(e->level, Level::Warn);
   EXPECT_EQ(e->text, "disk full");
 
-  EXPECT_EQ(Rang(e->level), 999);
+  EXPECT_EQ(Rang(e->level), 30);
   EXPECT_EQ(name(e->level), "Warn");
   EXPECT_EQ(format(*e), "Warn disk full");
 
