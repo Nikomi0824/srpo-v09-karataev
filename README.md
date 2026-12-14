@@ -90,3 +90,47 @@ Debug:
     python3 -m gcovr -r . --txt --object-directory build
 
 Итог покрытия: **TOTAL 92%** (logger.cpp — 95%, test_logger.cpp — 100%).
+
+## Практика 8: статический анализ
+
+### Форматирование
+- Файл `.clang-format`: `BasedOnStyle: Google`, `ColumnLimit: 100`.
+- Команда: `find include src apps tests -type f \( -name "*.cpp" -o -name "*.h" \) -exec clang-format -i --style=file {} +`
+
+### База компиляции
+- Команда: `cmake -S . -B build-tidy -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
+- Файл `build-tidy/compile_commands.json` создан.
+- Из-за несовпадения форматов путей MSYS2 (`/d/...`) и Windows-путей, которые ожидает `clang-tidy.exe` (`D:/...`), анализ запускался с явными флагами:
+  `--extra-arg=-Iinclude --extra-arg=-std=c++17`
+
+### Анализ clang-tidy
+Команда:
+clang-tidy <файл> --header-filter=include/.*
+-checks=-,bugprone-,clang-analyzer-,cppcoreguidelines-
+--extra-arg=-Iinclude --extra-arg=-std=c++17
+
+Прогон по файлам: `src/logger.cpp`, `apps/cli/main.cpp`, `apps/gui/main.cpp`.
+
+### Исправлено
+1. `include/logger.h` — 4 предупреждения `cppcoreguidelines-avoid-magic-numbers`
+   (числа 10, 20, 30, 40). Заменены на именованные константы `kRankDebug`,
+   `kRankInfo`, `kRankWarn`, `kRankError`. Значения рангов и контракт не изменились.
+2. `apps/gui/main.cpp` — предупреждение `cppcoreguidelines-use-enum-class`
+   для `enum ControlId`. Заменено на `enum class ControlId` с обращением
+   `ControlId::kIdInput/kIdButton/kIdOutput`. Контракт оболочки не изменился.
+
+### Осталось (осознанно не менялось)
+- `apps/gui/main.cpp`: `cppcoreguidelines-avoid-magic-numbers` для координат и размеров
+  элементов Win32 (10, 360, 25, 45, 30, 85, 120, 400, 250) — визуальные константы формы,
+  их вынос не влияет на контракт.
+- `apps/gui/main.cpp`: `cppcoreguidelines-pro-type-cstyle-cast` для `(HMENU)` и `(HBRUSH)` —
+  стандартный идиом Win32 API.
+- `apps/gui/main.cpp`: `cppcoreguidelines-avoid-non-const-global-variables` для
+  `hInput/hButton/hOutput` — глобальные дескрипторы окна, требуются `WindowProc`.
+- `apps/gui/main.cpp`: `cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`
+  для `&str[0]` при передаче буфера в Win32 API — стандартный способ получить указатель
+  на данные `std::string`/`std::wstring`.
+
+### Повторный прогон
+После исправлений предупреждения `avoid-magic-numbers` (для рангов) и `use-enum-class`
+не возвращаются. Сборка и `ctest` после правок: `100% tests passed`.
