@@ -10,3 +10,7 @@ cmake-build-*/
 .vs/
 .idea/
 *.user
+CMakeUserPresets.json
+*.gcda
+*.gcno
+*.gcov
