@@ -142,3 +142,45 @@ clang-tidy <файл> --header-filter=include/.*
 - Горячие точки: `format` (~11.5 мс) и `parse` (~8.4 мс); `name`/`passes` — < 1 мс.
 - Оптимизация `format` через `reserve`/`append` дала эффект в пределах шума; результат (`checksum`) не изменился.
 - Тесты: `ctest --test-dir build --output-on-failure` — `100% tests passed`.
+
+## Практика 10: непрерывная интеграция (CI)
+
+### Workflow
+- Файл: `.gitverse/workflows/ci.yaml`.
+- Триггеры: `push`, `pull_request`.
+- Job `build_test` (runs-on: ubuntu-latest):
+  1. Checkout (`actions/checkout@v4`).
+  2. Install tools: `g++`, `cmake`, `make`, `libgtest-dev`.
+  3. Configure: `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSRPO_TESTS=OFF`.
+  4. Build: `cmake --build build --parallel 2`.
+  5. Build tests: `g++ -std=c++17 -Iinclude tests/test_logger.cpp src/logger.cpp -lgtest -lgtest_main -lpthread -o build/logger_tests`.
+  6. Test: `./build/logger_tests`.
+
+### Локальная проверка (перед пушем)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSRPO_TESTS=OFF
+cmake --build build --parallel 2
+g++ -std=c++17 -Iinclude tests/test_logger.cpp src/logger.cpp -lgtest -lgtest_main -lpthread -o build/logger_tests
+./build/logger_tests
+
+text
+Ожидается: 8/8 PASSED.
+
+### Где смотреть журналы CI
+GitVerse → вкладка **Actions** (или **CI/CD**) → выбрать запуск → открыть шаги.
+Первый упавший шаг — причина ошибки (Configure / Build / Test).
+
+### Красный и зелёный запуск
+- Красный: в ветке `feature/ci-cd` временно изменено ожидаемое значение в `tests/test_logger.cpp` (`EXPECT_EQ(Rang(e->level), 999)` вместо `30`). CI показал **Test failed** (в журнале CTest — несовпадение 30 и 999).
+- Зелёный: значение возвращено на `30`, повторный push — все шаги успешны.
+- История красного запуска сохранена в Actions как доказательство работы проверки.
+
+## Практика 11: непрерывная доставка (CD)
+
+### Job `deliver`
+- Зависит от `build_test` (`needs: build_test`).
+- Шаги: Checkout → Install tools → Configure Release → Build Release → Package artifact → Upload artifact.
+- Создаётся архив `app-cli-release.tar.gz`, содержащий `app_cli` и `README.md`.
+
+### Артефакты и предыдущая версия
+- Артефакт доступен в интерфейсе GitVerse: вкладка **Actions** → выбрать запуск → **Artifacts** → скачать `app-cli-release`.
+- Предыдущую версию можно получить, открыв более ранний успешный запуск и скачав его артефакт.
